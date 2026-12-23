@@ -21,7 +21,8 @@ public enum CommandType {
     RELOAD_INVENTORY("reload_inventory"),
     RELOAD_SETTINGS("reload_settings"),
     RELOAD_ADS("reload_ads"),
-    CLUB_DAYS("club_days");
+    CLUB_DAYS("club_days"),
+    RELOAD_PUBLIC_ROOM("reload_public_room");
 
     private final String commandName;
 
