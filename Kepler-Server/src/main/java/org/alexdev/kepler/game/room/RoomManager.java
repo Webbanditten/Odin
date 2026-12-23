@@ -12,7 +12,11 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class RoomManager {
-    public static final int PUBLIC_ROOM_OFFSET = 1000; // Used as the "port" for the public room, in NAVNODEINFO and friend following
+    /**
+     * The client has one list of numbers for navigator categories and public rooms, so public rooms are numbered from
+     * 1000 there. Only Room.getClientId and getPublicRoomByClientId use this.
+     */
+    static final int PUBLIC_ROOM_OFFSET = 1000;
     private static RoomManager instance = null;
 
     private ConcurrentHashMap<Integer, Room> roomMap;
@@ -45,6 +49,16 @@ public class RoomManager {
         }
 
         return RoomDao.getRoomById(roomId);
+    }
+
+    /**
+     * The public room the client means by a number (see Room.getClientId).
+     *
+     * @return the room, or null when it isn't a public room's number
+     */
+    public Room getPublicRoomByClientId(int clientId) {
+        Room room = clientId > PUBLIC_ROOM_OFFSET ? this.getRoomById(clientId - PUBLIC_ROOM_OFFSET) : null;
+        return room != null && room.isPublicRoom() ? room : null;
     }
 
     /**

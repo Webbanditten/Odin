@@ -5,7 +5,6 @@ import org.alexdev.kepler.game.fuserights.Fuseright;
 import org.alexdev.kepler.game.navigator.NavigatorCategory;
 import org.alexdev.kepler.game.player.Player;
 import org.alexdev.kepler.game.room.Room;
-import org.alexdev.kepler.game.room.RoomManager;
 import org.alexdev.kepler.messages.types.MessageComposer;
 import org.alexdev.kepler.server.netty.streams.NettyResponse;
 
@@ -48,29 +47,8 @@ public class NAVNODEINFO extends MessageComposer {
 
         for (Room room : this.rooms) {
             if (room.isPublicRoom()) {
-                int door = 0;
-                String description = room.getData().getDescription();
-
-                if (room.getData().getDescription().contains("/")) {
-                    String[] data =  description.split("/");
-                    description = data[0];
-                    door = Integer.parseInt(data[1]);
-                }
-
-                response.writeInt(room.getId() + RoomManager.PUBLIC_ROOM_OFFSET);
-                response.writeInt(1);
-                response.writeString(room.getData().getName());
-                response.writeInt(room.getData().getTotalVisitorsNow());
-                response.writeInt(room.getData().getTotalVisitorsMax());
-                // The parent is the category listed: the client keeps only nodes whose parent is the category it asked for,
-                // and a forwarded room whose own category doesn't exist or is hidden is listed in the public root (NAVIGATE).
-                response.writeInt(this.parentCategory.getId());
-                response.writeString(description);
-                response.writeInt(room.getId());
-                response.writeInt(door);
-                response.writeString(room.getData().getCcts());
-                response.writeInt(0);
-                response.writeInt(1);
+                // The parent is the category listed: the client keeps only nodes whose parent is the category it asked for.
+                writePublicRoom(response, room, this.parentCategory.getId());
             } else {
                 response.writeInt(room.getId());
                 response.writeString(room.getData().getName());
@@ -105,6 +83,33 @@ public class NAVNODEINFO extends MessageComposer {
             response.writeInt(this.parentCategory.getId());
         }
 
+    }
+
+    /**
+     * A public room as a node of the client's navigator.
+     */
+    static void writePublicRoom(NettyResponse response, Room room, int parentId) {
+        int door = 0;
+        String description = room.getData().getDescription();
+
+        if (description.contains("/")) {
+            String[] data = description.split("/");
+            description = data[0];
+            door = Integer.parseInt(data[1]);
+        }
+
+        response.writeInt(room.getClientId());
+        response.writeInt(1);
+        response.writeString(room.getData().getName());
+        response.writeInt(room.getData().getTotalVisitorsNow());
+        response.writeInt(room.getData().getTotalVisitorsMax());
+        response.writeInt(parentId);
+        response.writeString(description);
+        response.writeInt(room.getId());
+        response.writeInt(door);
+        response.writeString(room.getData().getCcts());
+        response.writeInt(0);
+        response.writeInt(1);
     }
 
     @Override

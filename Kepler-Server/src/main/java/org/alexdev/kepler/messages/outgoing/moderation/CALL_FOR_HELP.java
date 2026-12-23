@@ -1,7 +1,6 @@
 package org.alexdev.kepler.messages.outgoing.moderation;
 
 import org.alexdev.kepler.game.moderation.cfh.CallForHelp;
-import org.alexdev.kepler.game.room.RoomManager;
 import org.alexdev.kepler.messages.types.MessageComposer;
 import org.alexdev.kepler.server.netty.streams.NettyResponse;
 
@@ -36,7 +35,7 @@ public class CALL_FOR_HELP extends MessageComposer {
             if (this.cfh.getRoom().isPublicRoom()) {
                 response.writeInt(0);
                 response.writeString(this.cfh.getRoom().getData().getCcts());
-                response.writeInt(this.cfh.getRoom().getId() + RoomManager.PUBLIC_ROOM_OFFSET);
+                response.writeInt(this.cfh.getRoom().getClientId());
                 response.writeInt(0);
             } else {
                 response.writeInt(1);
