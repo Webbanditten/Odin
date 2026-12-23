@@ -9,8 +9,8 @@ import org.alexdev.kepler.game.player.Player;
 import org.alexdev.kepler.game.room.Room;
 import org.alexdev.kepler.game.room.RoomManager;
 import org.alexdev.kepler.game.room.RoomRatings;
-import org.alexdev.kepler.messages.outgoing.messenger.ROOMFORWARD;
 import org.alexdev.kepler.messages.outgoing.navigator.NAVNODEINFO;
+import org.alexdev.kepler.messages.outgoing.navigator.NAVNODEINFO_ROOM;
 import org.alexdev.kepler.messages.types.MessageEvent;
 import org.alexdev.kepler.server.netty.streams.NettyRequest;
 import org.alexdev.kepler.util.config.GameConfiguration;
@@ -28,24 +28,11 @@ public class NAVIGATE implements MessageEvent {
         boolean hideFull = reader.readInt() == 1;
         int categoryId = reader.readInt();
 
-        boolean wasFollow = false;
-        int originalCategoryId = categoryId;
-        Room forwarded = null;
+        Room publicRoom = RoomManager.getInstance().getPublicRoomByClientId(categoryId);
 
-        if (categoryId >= RoomManager.PUBLIC_ROOM_OFFSET) { // Public room follow, there should not any categories with an ID of 1000 or over... lol
-            Room room = RoomManager.getInstance().getRoomById(categoryId - RoomManager.PUBLIC_ROOM_OFFSET);
-
-            if (room != null && room.isPublicRoom()) {
-                wasFollow = true;
-                forwarded = room;
-                // The client enters a forwarded public room only once it is a node of the category it gets back; until
-                // then it asks again (NAVIGATE 1000+id, ROOMFORWARD, ... many times a second: the room photographer never
-                // got into Kongens Have). So a room whose category doesn't exist or is hidden comes back in the public
-                // root, and the room is added to the list below even when the navigator doesn't show it.
-                NavigatorCategory own = room.getCategory();
-                categoryId = own != null && !own.isHidden() ? own.getId() : PUBLIC_ROOT_CATEGORY;
-                player.send(new ROOMFORWARD(true, room.getData().getId()));
-            }
+        if (publicRoom != null) { // the client is on its way into it (ROOMFORWARD)
+            this.sendPublicRoom(player, publicRoom, hideFull);
+            return;
         }
 
         NavigatorCategory category = NavigatorManager.getInstance().getCategoryById(categoryId);
@@ -54,8 +41,7 @@ public class NAVIGATE implements MessageEvent {
             return;
         }
 
-        boolean hasFuse = player.getDetails().getFuseRights().stream().anyMatch(r -> r.getFuse().equalsIgnoreCase(category.getFuseAccess()));
-        if (!hasFuse) {
+        if (!hasFuse(player, category)) {
             return;
         }
 
@@ -119,13 +105,6 @@ public class NAVIGATE implements MessageEvent {
             }
         }
 
-        if (forwarded != null && category.isPublicSpaces()) {
-            final int forwardedId = forwarded.getId();
-            if (rooms.stream().noneMatch(r -> r.getId() == forwardedId)) {
-                rooms.add(forwarded);
-            }
-        }
-
         if (category.isPublicSpaces()) {
             RoomManager.getInstance().sortPublicRooms(rooms);
         } else if (category.isRanking()) {
@@ -136,10 +115,24 @@ public class NAVIGATE implements MessageEvent {
 
 
         player.send(new NAVNODEINFO(player, category, rooms, hideFull, subCategories, categoryCurrentVisitors, categoryMaxVisitors, player.getDetails().getFuseRights()));
+    }
 
-        if (wasFollow && player.getMessenger().getFollowed() != null) {
-            player.getMessenger().getFollowed().forward(player, false);
-            player.getMessenger().hasFollowed(null);
+    /**
+     * One public room, as a node of its category. A room whose category doesn't exist or is hidden is entered too: it
+     * comes as a node of the public root.
+     */
+    private void sendPublicRoom(Player player, Room room, boolean hideFull) {
+        NavigatorCategory category = room.getCategory();
+        boolean listed = category != null && !category.isHidden();
+
+        if (listed && !hasFuse(player, category)) {
+            return;
         }
+
+        player.send(new NAVNODEINFO_ROOM(hideFull, room, listed ? category.getId() : PUBLIC_ROOT_CATEGORY));
+    }
+
+    private static boolean hasFuse(Player player, NavigatorCategory category) {
+        return player.getDetails().getFuseRights().stream().anyMatch(r -> r.getFuse().equalsIgnoreCase(category.getFuseAccess()));
     }
 }

@@ -15,11 +15,7 @@ public class ADD_FAVORITE_ROOM implements MessageEvent {
         int roomType = reader.readInt();
         int roomId = reader.readInt();
 
-        if (roomType == 1) {
-            roomId = (roomId - RoomManager.PUBLIC_ROOM_OFFSET);
-        }
-
-        Room room = RoomManager.getInstance().getRoomById(roomId);
+        Room room = roomType == 1 ? RoomManager.getInstance().getPublicRoomByClientId(roomId) : RoomManager.getInstance().getRoomById(roomId);
 
         if (room == null) {
             return; // Room was null, ignore request
@@ -28,11 +24,11 @@ public class ADD_FAVORITE_ROOM implements MessageEvent {
         List<Room> favouritesList = RoomManager.getInstance().getFavouriteRooms(player.getDetails().getId());
 
         for (Room favroom : favouritesList) {
-            if (favroom.getId() == roomId) {
+            if (favroom.getId() == room.getId()) {
                 return; // Room already added, ignore request
             }
         }
 
-        RoomFavouritesDao.addFavouriteRoom(player.getDetails().getId(), roomId);
+        RoomFavouritesDao.addFavouriteRoom(player.getDetails().getId(), room.getId());
     }
 }

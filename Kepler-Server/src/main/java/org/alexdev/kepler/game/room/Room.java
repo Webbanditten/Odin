@@ -204,38 +204,29 @@ public class Room {
     }
 
     /**
-     * Send forward packet to user.
+     * Send a player into this room: their client enters it on its own, also when they are already in it.
      *
-     * @param player the packet for the player
+     * @param player the player
+     * @param exactly this very room, also when it is a hidden part of another (else: the room it belongs to)
      */
-    public void forward(Player player, boolean ignoreRedirection) {
-        int roomId = this.getId();
-        boolean isPublic = this.isPublicRoom();
+    public void forward(Player player, boolean exactly) {
+        Room room = this;
 
-        // If you tried to follow someone in arena, send them to lobby.
-        if (this.getData().isGameArena()) {
-            String modelType = this.getData().getGameLobby();
-            roomId = RoomManager.getInstance().getRoomByModel(modelType).getId();
-            isPublic = true;
+        // A game's arena can't be entered from outside: its lobby.
+        if (room.getData().isGameArena()) {
+            room = RoomManager.getInstance().getRoomByModel(room.getData().getGameLobby());
         }
 
-        if (isPublic) { // Some weird offset shit required...
-            if (!ignoreRedirection) {
-                Room room = RoomManager.getInstance().getRoomById(roomId);
+        // A hidden walkway part belongs to another room; a room hidden on its own (no walkway) is entered as it is.
+        if (!exactly && room.isPublicRoom() && room.getData().isNavigatorHide() && room.getFollowRedirect() > 0) {
+            Room whole = RoomManager.getInstance().getRoomById(room.getFollowRedirect());
 
-                // A hidden walkway part forwards to the room it belongs to; a room hidden on its own (no walkway, so no
-                // redirect) is still entered directly instead of forwarding to "public room 0".
-                if (room.getData().isNavigatorHide() && room.getFollowRedirect() > 0) {
-                    roomId = room.getFollowRedirect();
-                }
+            if (whole != null) {
+                room = whole;
             }
         }
 
-        if (isPublic) {
-            roomId = roomId + RoomManager.PUBLIC_ROOM_OFFSET;
-        }
-
-        player.send(new ROOMFORWARD(isPublic, roomId));
+        player.send(new ROOMFORWARD(room));
     }
 
     /**
@@ -420,6 +411,14 @@ public class Room {
      */
     public boolean isPublicRoom() {
         return this.roomData.getOwnerId() == 0;
+    }
+
+    /**
+     * The number the client knows the room by, in the navigator, favourites and forwards. Everywhere else a room is its
+     * id; only messages to and from the client use this (RoomManager.getPublicRoomByClientId reads it back).
+     */
+    public int getClientId() {
+        return this.isPublicRoom() ? this.getId() + RoomManager.PUBLIC_ROOM_OFFSET : this.getId();
     }
 
     /**

@@ -4,7 +4,6 @@ import org.alexdev.kepler.game.fuserights.Fuse;
 import org.alexdev.kepler.game.fuserights.Fuseright;
 import org.alexdev.kepler.game.player.Player;
 import org.alexdev.kepler.game.room.Room;
-import org.alexdev.kepler.game.room.RoomManager;
 import org.alexdev.kepler.messages.types.MessageComposer;
 import org.alexdev.kepler.server.netty.streams.NettyResponse;
 
@@ -58,27 +57,7 @@ public class FAVOURITEROOMRESULTS extends MessageComposer {
         }
 
         for (Room room : this.favouritePublicRooms) {
-            int door = 0;
-            String description = room.getData().getDescription();
-
-            if (room.getData().getDescription().contains("/")) {
-                String[] data =  description.split("/");
-                description = data[0];
-                door = Integer.parseInt(data[1]);
-            }
-
-            response.writeInt(room.getId() + RoomManager.PUBLIC_ROOM_OFFSET);
-            response.writeInt(1);
-            response.writeString(room.getData().getName());
-            response.writeInt(room.getData().getTotalVisitorsNow());
-            response.writeInt(room.getData().getTotalVisitorsMax());
-            response.writeInt(room.getData().getCategoryId());
-            response.writeString(description);
-            response.writeInt(room.getId());
-            response.writeInt(door);
-            response.writeString(room.getData().getCcts());
-            response.writeInt(0);
-            response.writeInt(1);
+            NAVNODEINFO.writePublicRoom(response, room, room.getData().getCategoryId());
         }
     }
 

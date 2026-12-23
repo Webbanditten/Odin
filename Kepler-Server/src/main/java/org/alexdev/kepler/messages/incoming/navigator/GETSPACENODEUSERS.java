@@ -14,7 +14,7 @@ import java.util.List;
 public class GETSPACENODEUSERS implements MessageEvent {
     @Override
     public void handle(Player player, NettyRequest reader) throws Exception {
-        Room room = RoomManager.getInstance().getRoomById(reader.readInt() - RoomManager.PUBLIC_ROOM_OFFSET);
+        Room room = RoomManager.getInstance().getPublicRoomByClientId(reader.readInt());
 
         if (room == null) {
             return;
