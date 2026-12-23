@@ -57,6 +57,9 @@ public class CommandQueueManager {
                 case RESET_BOTS:
                     command = new ResetBotCommand();
                     break;
+                case RELOAD_PUBLIC_ROOM:
+                    command = new ReloadPublicRoomCommand();
+                    break;
                 case BOT_TALK:
                     command = new BotTalkCommand();
                     break;

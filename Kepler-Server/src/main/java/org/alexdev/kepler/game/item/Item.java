@@ -52,6 +52,7 @@ public class Item {
     private boolean isCurrentRollBlocked;
     private RollingData rollingData;
     private boolean isHidden;
+    private boolean isPublicRoomItem; // from public_items, not a furni of the items table
 
     private Position teleportTo;
     private Position swimTo;
@@ -701,5 +702,15 @@ public class Item {
     public void setSwimTo(Position swimTo) {
         this.swimTo = swimTo;
     }
-}
 
+    /**
+     * Whether this is a public room's own furniture (public_items) rather than a furni of the items table.
+     */
+    public boolean isPublicRoomItem() {
+        return isPublicRoomItem;
+    }
+
+    public void setPublicRoomItem(boolean publicRoomItem) {
+        this.isPublicRoomItem = publicRoomItem;
+    }
+}

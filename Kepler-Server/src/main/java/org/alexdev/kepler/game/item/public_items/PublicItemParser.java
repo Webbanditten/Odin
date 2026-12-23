@@ -66,6 +66,7 @@ public class PublicItemParser {
             Item item = new Item();
             item.setId(itemId++);
             item.setRoomId(roomId);
+            item.setPublicRoomItem(true);
             item.setCustomData(customId);
             item.getDefinition().setSprite(itemData.getSprite());
             item.getDefinition().setTopHeight(itemData.getTopHeight());

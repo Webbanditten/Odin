@@ -3,6 +3,7 @@ package org.alexdev.kepler.game.room.managers;
 import org.alexdev.kepler.dao.mysql.ItemDao;
 import org.alexdev.kepler.game.item.Item;
 import org.alexdev.kepler.game.item.base.ItemBehaviour;
+import org.alexdev.kepler.game.item.public_items.PublicItemParser;
 import org.alexdev.kepler.game.room.Room;
 import org.alexdev.kepler.game.room.mapping.RoomMapping;
 
@@ -36,6 +37,17 @@ public class RoomItemManager {
         }
 
         ItemDao.updateItems(itemsToSave);
+    }
+
+    /**
+     * Read a public room's own furniture (public_items) again. The furni staff placed in it (the items table) stay.
+     */
+    public void reloadPublicItems() {
+        List<Item> fresh = PublicItemParser.getPublicItems(this.room.getId(), this.room.getModel().getId());
+
+        this.room.getItems().removeIf(Item::isPublicRoomItem);
+        this.room.getItems().addAll(0, fresh);
+        this.room.getMapping().regenerateCollisionMap();
     }
 
     /**
