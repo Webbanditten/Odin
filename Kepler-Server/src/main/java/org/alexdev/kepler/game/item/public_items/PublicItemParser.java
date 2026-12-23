@@ -67,7 +67,9 @@ public class PublicItemParser {
             item.setId(itemId++);
             item.setRoomId(roomId);
             item.setPublicRoomItem(true);
-            item.setCustomData(customId);
+            // the client mirrors the pieces whose id starts with x (Room Public Furni Class in hh_room_pubfurni)
+            boolean mirrored = List.of(itemData.getBehaviour().toUpperCase().split(",")).contains(ItemBehaviour.MIRRORED.name());
+            item.setCustomData(mirrored ? "x" + customId : customId);
             item.getDefinition().setSprite(itemData.getSprite());
             item.getDefinition().setTopHeight(itemData.getTopHeight());
             item.getDefinition().setLength(itemData.getLength());

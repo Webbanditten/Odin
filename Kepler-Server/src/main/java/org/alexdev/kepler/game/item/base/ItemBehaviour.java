@@ -48,5 +48,8 @@ public enum ItemBehaviour {
     PET_DOG_FOOD,
     PET_CROC_FOOD,
     PET_TOY,
-    PRIVATE_FURNITURE;
+    PRIVATE_FURNITURE,
+
+    /** A public room's piece drawn mirrored: its files have no picture for the way it faces (PublicItemParser). */
+    MIRRORED;
 }

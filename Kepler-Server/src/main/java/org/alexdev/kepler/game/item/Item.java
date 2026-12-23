@@ -306,7 +306,8 @@ public class Item {
             response.writeDelimeter(this.position.getX(), ' ');
             response.writeDelimeter(this.position.getY(), ' ');
             response.writeDelimeter((int) this.position.getZ(), ' ');
-            response.write(this.position.getRotation());
+            // a mirrored piece goes out as the way its picture faces; the client turns it over (4 to 2, 0 to 6)
+            response.write(this.hasBehaviour(ItemBehaviour.MIRRORED) ? Math.floorMod(6 - this.position.getRotation(), 8) : this.position.getRotation());
 
             if (this.hasBehaviour(ItemBehaviour.EXTRA_PARAMETER)) {
                 response.write(" 2");
